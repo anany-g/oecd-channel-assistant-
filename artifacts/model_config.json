@@ -8,6 +8,11 @@
   "reported_name_column": "CHANNEL_REPORTED_NAME",
   "default_threshold": 0.8,
   "threshold_status": "PROVISIONAL_NOT_VALIDATED",
+  "threshold_presets": {
+    "Cautious": 0.9,
+    "Balanced": 0.8,
+    "Fill more": 0.6
+  },
   "required_columns": [
     "CHANNEL_NAME"
   ],

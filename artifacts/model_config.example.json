@@ -3,18 +3,37 @@
   "trained_on": "YYYY-MM-DD",
   "target_column": "CHANNEL_NAME",
   "reported_name_column": "CHANNEL_REPORTED_NAME",
-  "default_threshold": 0.80,
+  "default_threshold": 0.8,
   "threshold_status": "PROVISIONAL_NOT_VALIDATED",
-  "required_columns": ["CHANNEL_NAME"],
+  "threshold_presets": {
+    "Cautious": 0.9,
+    "Balanced": 0.8,
+    "Fill more": 0.6
+  },
+  "required_columns": [
+    "CHANNEL_NAME"
+  ],
   "model_features": {
     "text": "text",
     "title_column": "PROJECT_TITLE",
     "description_column": "LONG_DESCRIPTION",
-    "numeric": ["log_amount", "TIME_PERIOD"],
+    "numeric": [
+      "log_amount",
+      "TIME_PERIOD"
+    ],
     "categorical": [
-      "Donor", "Recipient", "Macro_region", "WB_Incomegroup", "MODALITY",
-      "sector_description", "subsector_description", "Region", "FINANCETYPE_NAME"
+      "Donor",
+      "Recipient",
+      "Macro_region",
+      "WB_Incomegroup",
+      "MODALITY",
+      "sector_description",
+      "subsector_description",
+      "Region",
+      "FINANCETYPE_NAME"
     ]
   },
-  "classes": ["REPLACE_WITH_EXACT_model.classes_ORDER"]
+  "classes": [
+    "REPLACE_WITH_EXACT_model.classes_ORDER"
+  ]
 }

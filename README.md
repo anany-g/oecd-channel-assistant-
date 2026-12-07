@@ -69,6 +69,10 @@ with open("artifacts/model_config.json", "w", encoding="utf-8") as f:
 
 Make sure the final training DataFrame uses exactly the preprocessing in the saved pipeline. In particular, if the pipeline expects `text` and `log_amount`, the application builds those columns before inference.
 
+### Confidence settings shown to users
+
+The app shows three named settings instead of a numeric cutoff. `threshold_presets` in `model_config.json` maps each name to a confidence cutoff (currently Cautious 0.90, Balanced 0.80, Fill more 0.60). These values are provisional. Replace them with cutoffs chosen from the validation coverage/accuracy analysis.
+
 ## 3. Standardization alias file
 
 `channel_aliases.csv` is maintained separately from the ML model. Each row maps a reporter-entered spelling to an approved canonical `CHANNEL_NAME`. Exact matches are applied first. Fuzzy matches are accepted only when they meet the configured score and are sufficiently separated from the next-best match. Weak or ambiguous matches are left blank and flagged. OECD staff should approve the alias mapping before operational use.

@@ -96,10 +96,28 @@ if upload is not None:
                 st.dataframe(df.head(8), use_container_width=True)
 
             st.header("Step 2: Choose review settings", anchor=False)
-            st.caption("The cutoff controls which model suggestions are filled automatically. Lower cutoffs increase coverage but may reduce precision.")
+            st.caption("Choose how careful the tool should be when it fills in a missing channel.")
             default_cutoff = float(bundle["config"].get("default_threshold", 0.80)) if bundle else 0.80
-            cutoff = st.slider("Minimum confidence for an automatic suggestion", min_value=0.30, max_value=0.99, value=min(max(default_cutoff, 0.30), 0.99), step=0.01, format="%.2f", disabled=not model_ready)
-            st.caption(f"Current cutoff: {cutoff:.0%}. Do not treat this as an approved operating threshold until it has been selected using validation data and signed off by the project owner.")
+            # Named settings map to confidence cutoffs. Override them with
+            # "threshold_presets" in model_config.json once validated values exist.
+            presets = (bundle["config"].get("threshold_presets") if bundle else None) or {
+                "Cautious": 0.90, "Balanced": default_cutoff, "Fill more": 0.60,
+            }
+            preset_notes = {
+                "Cautious": "Fills fewer rows, with the fewest mistakes",
+                "Balanced": "A middle ground",
+                "Fill more": "Fills more rows, with more mistakes",
+            }
+            preset_names = list(presets)
+            setting = st.radio(
+                "How should the tool fill in missing channels?",
+                preset_names,
+                index=preset_names.index("Balanced") if "Balanced" in preset_names else 0,
+                captions=[preset_notes.get(name, "") for name in preset_names],
+                horizontal=True,
+                disabled=not model_ready,
+            )
+            cutoff = float(presets[setting])
             fuzzy_cutoff = st.slider("Minimum match score for standardizing a reporter-entered name", 80, 100, 96, 1, disabled=not ALIASES_PATH.exists())
             st.caption("Fuzzy matching is only applied against the OECD-approved alias file. Ambiguous or weak matches are sent to review.")
 
@@ -146,7 +164,7 @@ if upload is not None:
                 pct = lambda n: f"{n / missing_rows:.0%}" if missing_rows else "–"
                 cols[1].metric("Rows filled by model", pct(m["auto_suggestions"]))
                 cols[2].metric("Left blank for human review", pct(m["left_blank"]))
-                st.caption(f"Percentages are out of the rows with a missing label. Cutoff used: {cutoff:.0%} · Total rows: {m['total_rows']:,} · Rows that already had a channel: {m['existing_labels']:,} · Reporter names matched to an official channel: {m['standardized_values']:,}")
+                st.caption(f"Percentages are out of the rows with a missing label. Setting used: {setting} · Total rows: {m['total_rows']:,} · Rows that already had a channel: {m['existing_labels']:,} · Reporter names matched to an official channel: {m['standardized_values']:,}")
                 with st.expander("Preview processed worksheet", expanded=False):
                     st.dataframe(worksheet_view(result["output_df"], bundle["config"].get("target_column", "CHANNEL_NAME")).head(20), use_container_width=True, hide_index=True)
                 st.download_button(
