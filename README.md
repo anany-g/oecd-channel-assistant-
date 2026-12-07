@@ -1,4 +1,4 @@
-# OECD Channel Classification Assistant
+# Channel Classification Assistant
 
 > To publish, see `DEPLOY.md`. Staff instructions are in `USER_GUIDE.md`. The model ships as `artifacts/channel_model.joblib.part01-08`, which the app joins at load. `artifacts/channel_aliases.csv` currently holds the 147 channel names the placeholder model knows, each mapped to itself; replace it with the full OECD-approved list when available.
 

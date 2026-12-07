@@ -306,7 +306,7 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
             del wb[name]
 
     summary = wb.create_sheet("Summary")
-    summary.append(["OECD Channel Classification Assistant", ""])
+    summary.append(["Channel Classification Assistant", ""])
     summary.append(["Confidence cutoff", cutoff])
     summary.append(["Total rows", result["metrics"]["total_rows"]])
     summary.append(["Existing channel labels retained", result["metrics"]["existing_labels"]])

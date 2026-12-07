@@ -22,7 +22,7 @@ CONFIG_PATH = BASE_DIR / "artifacts" / "model_config.json"
 MODEL_PATH = BASE_DIR / "artifacts" / "channel_model.joblib"
 ALIASES_PATH = BASE_DIR / "artifacts" / "channel_aliases.csv"
 
-st.set_page_config(page_title="OECD Channel Classification Assistant", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="Channel Classification Assistant", page_icon="🧭", layout="wide")
 
 st.markdown("""
 <style>
@@ -30,15 +30,21 @@ st.markdown("""
     .hero {padding: 1.35rem 1.5rem; border: 1px solid rgba(128,128,128,.25); border-radius: 14px; margin-bottom: 1rem;}
     .muted {color: #687386; font-size: .92rem;}
     div[data-testid="stMetric"] {background: rgba(128,128,128,.07); padding: 12px; border-radius: 10px;}
+    .st-key-about_tool details {border: 1px solid #3b82f6; background: rgba(59,130,246,.12);}
+    .st-key-about_tool summary, .st-key-about_tool summary p, .st-key-about_tool summary svg {color: #3b82f6; fill: #3b82f6;}
 </style>
 """, unsafe_allow_html=True)
 
-st.title("OECD Channel Classification Assistant")
+st.title("Channel Classification Assistant")
 
 GUIDE_PATH = BASE_DIR / "USER_GUIDE.md"
 if GUIDE_PATH.exists():
     with st.expander("How to use this tool", expanded=False):
         st.markdown(GUIDE_PATH.read_text(encoding="utf-8"))
+
+with st.container(key="about_tool"):
+    with st.expander("About this tool", expanded=False):
+        st.markdown("This tool was created by a team of UC Berkeley students for the OECD.")
 
 @st.cache_resource(show_spinner="Loading model bundle…")
 def get_model(model_signature: tuple, config_mtime_ns: int):
@@ -157,4 +163,4 @@ if upload is not None:
         st.error(f"We could not read this workbook: {exc}")
 
 st.divider()
-st.caption("OECD Channel Classification Assistant · Internal prototype · Model and threshold must be approved before operational use")
+st.caption("Channel Classification Assistant · Internal prototype · Model and threshold must be approved before operational use")
