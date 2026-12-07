@@ -141,10 +141,10 @@ if upload is not None:
                 st.caption("Review these results before using the workbook in an official reporting workflow.")
                 m = result["metrics"]
                 cols = st.columns(3)
-                cols[0].metric("Total rows", f"{m['total_rows']:,}")
-                cols[1].metric("Existing labels kept", f"{m['existing_labels']:,}")
-                cols[2].metric("Auto-suggestions", f"{m['auto_suggestions']:,}")
-                st.caption(f"Cutoff used: {cutoff:.0%} · Rows with missing channel: {m['missing_channel_rows']:,} · Standardized reporter values: {m['standardized_values']:,}")
+                cols[0].metric("Rows with data", f"{m['total_rows']:,}")
+                cols[1].metric("Rows filled by model", f"{m['auto_suggestions']:,}")
+                cols[2].metric("Left blank for human review", f"{m['left_blank']:,}")
+                st.caption(f"Cutoff used: {cutoff:.0%} · Rows that already had a channel: {m['existing_labels']:,} · Reporter names matched to an official channel: {m['standardized_values']:,}")
                 with st.expander("Preview processed worksheet", expanded=False):
                     st.dataframe(worksheet_view(result["output_df"], bundle["config"].get("target_column", "CHANNEL_NAME")).head(20), use_container_width=True, hide_index=True)
                 st.download_button(

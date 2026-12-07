@@ -261,6 +261,7 @@ def process_dataframe(
         "standardized_values": int(standardized_mask.sum()),
         "auto_suggestions": int((out["Predicted_Channel"] != "").sum()),
         "needs_review": int(review_mask.sum()),
+        "left_blank": int((missing_mask & ~standardized_mask & (out["Predicted_Channel"] == "")).sum()),
     }
     return {"output_df": out, "review_queue": review_queue, "change_log": change_log, "metrics": metrics}
 
