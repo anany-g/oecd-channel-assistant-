@@ -142,9 +142,11 @@ if upload is not None:
                 m = result["metrics"]
                 cols = st.columns(3)
                 cols[0].metric("Rows with missing label", f"{m['missing_channel_rows']:,}")
-                cols[1].metric("Rows filled by model", f"{m['auto_suggestions']:,}")
-                cols[2].metric("Left blank for human review", f"{m['left_blank']:,}")
-                st.caption(f"Cutoff used: {cutoff:.0%} · Total rows: {m['total_rows']:,} · Rows that already had a channel: {m['existing_labels']:,} · Reporter names matched to an official channel: {m['standardized_values']:,}")
+                missing_rows = m["missing_channel_rows"]
+                pct = lambda n: f"{n / missing_rows:.0%}" if missing_rows else "–"
+                cols[1].metric("Rows filled by model", pct(m["auto_suggestions"]))
+                cols[2].metric("Left blank for human review", pct(m["left_blank"]))
+                st.caption(f"Percentages are out of the rows with a missing label. Cutoff used: {cutoff:.0%} · Total rows: {m['total_rows']:,} · Rows that already had a channel: {m['existing_labels']:,} · Reporter names matched to an official channel: {m['standardized_values']:,}")
                 with st.expander("Preview processed worksheet", expanded=False):
                     st.dataframe(worksheet_view(result["output_df"], bundle["config"].get("target_column", "CHANNEL_NAME")).head(20), use_container_width=True, hide_index=True)
                 st.download_button(
