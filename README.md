@@ -80,7 +80,7 @@ The app requires CHANNEL_NAME to identify blank target rows. Missing predictor c
 - `Standardized_Channel`
 - `Predicted_Channel`
 
-The confidence score, top alternatives, review flag and standardization status are kept in the `Review Queue` and `Standardization Log` sheets rather than added to the worksheet. It also adds `Summary`, `Review Queue`, and `Standardization Log` sheets. Existing `CHANNEL_NAME` values are never overwritten. A standardized reporter value is shown as a suggested standardized value and remains a review item rather than silently replacing the original target field.
+The confidence score, top alternatives and review flag are computed but not written to the workbook; rows needing a staff decision are shaded yellow. It also adds `Summary` and `Standardization Log` sheets. Existing `CHANNEL_NAME` values are never overwritten. A standardized reporter value is shown as a suggested standardized value and remains a review item rather than silently replacing the original target field.
 
 ## 5. Docker
 

@@ -143,13 +143,6 @@ if upload is not None:
                 cols[2].metric("Auto-suggestions", f"{m['auto_suggestions']:,}")
                 cols[3].metric("Needs review", f"{m['needs_review']:,}")
                 st.caption(f"Cutoff used: {cutoff:.0%} · Rows with missing channel: {m['missing_channel_rows']:,} · Standardized reporter values: {m['standardized_values']:,}")
-                st.subheader("Review queue")
-                queue = result["review_queue"]
-                if len(queue):
-                    st.dataframe(queue.head(250), use_container_width=True, hide_index=True)
-                    st.caption(f"Showing up to 250 of {len(queue):,} rows requiring review. The complete queue is included in the workbook.")
-                else:
-                    st.success("No rows were flagged for review by the current rules.")
                 with st.expander("Preview processed worksheet", expanded=False):
                     st.dataframe(result["output_df"].drop(columns=DETAIL_COLUMNS, errors="ignore").head(20), use_container_width=True, hide_index=True)
                 st.download_button(
@@ -160,7 +153,7 @@ if upload is not None:
                     type="primary",
                     use_container_width=True,
                 )
-                st.caption("The downloaded workbook contains the original sheets with two added columns (Standardized_Channel and Predicted_Channel), plus a Summary sheet, a Review Queue, and a Standardization Log.")
+                st.caption("The downloaded workbook contains the original sheets with two added columns (Standardized_Channel and Predicted_Channel), plus a Summary sheet and a Standardization Log. Rows that need a person to decide are shaded yellow.")
     except Exception as exc:
         st.error(f"We could not read this workbook: {exc}")
 

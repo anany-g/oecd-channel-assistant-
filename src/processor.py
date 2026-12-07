@@ -273,8 +273,7 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
     ws = wb[sheet_name]
     out = result["output_df"]
     headers = [cell.value for cell in ws[1]]
-    # Only these two result columns are added to the worksheet; the detail
-    # (confidence, alternatives, review flag) lives in the Review Queue sheet.
+    # Only these two result columns are added to the worksheet.
     append_cols = [c for c in OUTPUT_COLUMNS if c not in headers]
     start_col = len(headers) + 1
     for offset, col in enumerate(append_cols):
@@ -337,7 +336,6 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
             sheet.column_dimensions[letter].width = max(14, max_len)
         return sheet
 
-    add_df_sheet("Review Queue", result["review_queue"])
     add_df_sheet("Standardization Log", result["change_log"])
 
     buffer = io.BytesIO()
