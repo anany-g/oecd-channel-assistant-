@@ -312,13 +312,12 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
     summary.append(["Rows with missing channel", result["metrics"]["missing_channel_rows"]])
     summary.append(["Standardized reporter values (suggestions)", result["metrics"]["standardized_values"]])
     summary.append(["Model suggestions above cutoff", result["metrics"]["auto_suggestions"]])
-    summary.append(["Rows requiring review", result["metrics"]["needs_review"]])
     summary.append([])
     summary.append(["Important", "Predictions and standardized values are suggestions, not confirmed official classifications. Review before acceptance."])
     summary.column_dimensions["A"].width = 42
     summary.column_dimensions["B"].width = 100
     summary["A1"].font = Font(bold=True, size=14, color="24476B")
-    summary["B10"].alignment = Alignment(wrap_text=True, vertical="top")
+    summary.cell(row=summary.max_row, column=2).alignment = Alignment(wrap_text=True, vertical="top")
 
     def add_df_sheet(name: str, frame: pd.DataFrame):
         sheet = wb.create_sheet(name)

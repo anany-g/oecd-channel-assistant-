@@ -137,11 +137,10 @@ if upload is not None:
                 st.header("Step 4: Review results", anchor=False)
                 st.caption("Review these results before using the workbook in an official reporting workflow.")
                 m = result["metrics"]
-                cols = st.columns(4)
+                cols = st.columns(3)
                 cols[0].metric("Total rows", f"{m['total_rows']:,}")
                 cols[1].metric("Existing labels kept", f"{m['existing_labels']:,}")
                 cols[2].metric("Auto-suggestions", f"{m['auto_suggestions']:,}")
-                cols[3].metric("Needs review", f"{m['needs_review']:,}")
                 st.caption(f"Cutoff used: {cutoff:.0%} · Rows with missing channel: {m['missing_channel_rows']:,} · Standardized reporter values: {m['standardized_values']:,}")
                 with st.expander("Preview processed worksheet", expanded=False):
                     st.dataframe(result["output_df"].drop(columns=DETAIL_COLUMNS, errors="ignore").head(20), use_container_width=True, hide_index=True)
