@@ -71,7 +71,7 @@ Make sure the final training DataFrame uses exactly the preprocessing in the sav
 
 ### Confidence settings shown to users
 
-The app shows three named settings instead of a numeric cutoff. `threshold_presets` in `model_config.json` maps each name to a confidence cutoff (currently Cautious 0.90, Balanced 0.80, Fill more 0.60). These values are provisional. Replace them with cutoffs chosen from the validation coverage/accuracy analysis.
+The app shows a slider with three named settings rather than a bare number. `threshold_presets` in `model_config.json` assigns each name to a confidence cutoff (currently Cautious 0.90, Balanced 0.80, Fill more 0.60). The slider moves between the lowest and highest of these in steps of 0.05, so in-between positions are allowed. These values are provisional. Replace them with cutoffs chosen from the validation coverage/accuracy analysis.
 
 ## 3. Standardization alias file
 

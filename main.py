@@ -108,15 +108,32 @@ if upload is not None:
                 "Balanced": "A middle ground between filling more rows and making fewer mistakes",
                 "Fill more": "Fills more rows, with more mistakes",
             }
-            preset_names = list(presets)
-            setting = st.select_slider(
+            # The slider moves along the confidence cutoff in small steps. Each named
+            # setting sits at its own cutoff, and positions in between are allowed.
+            anchors = sorted(((round(float(v), 2), name) for name, v in presets.items()), reverse=True)
+            hi, lo = anchors[0][0], anchors[-1][0]
+            steps = {round(lo + 0.05 * i, 2) for i in range(int(round((hi - lo) / 0.05)) + 1)}
+            levels = sorted(steps | {v for v, _ in anchors}, reverse=True)
+            names = dict(anchors)
+
+            def level_label(value: float) -> str:
+                if value in names:
+                    return names[value]
+                above = [n for v, n in anchors if v > value][-1]
+                below = [n for v, n in anchors if v < value][0]
+                return f"Between {above} and {below}"
+
+            balanced = next((v for v, n in anchors if n == "Balanced"), levels[len(levels) // 2])
+            cutoff = st.select_slider(
                 "How should the tool fill in missing channels?",
-                options=preset_names,
-                value="Balanced" if "Balanced" in preset_names else preset_names[0],
+                options=levels,
+                value=balanced,
+                format_func=level_label,
                 disabled=not model_ready,
             )
-            st.caption(f"{setting}: {preset_notes.get(setting, '').lower()}.")
-            cutoff = float(presets[setting])
+            setting = level_label(cutoff)
+            note = preset_notes.get(setting, "moving toward Cautious fills fewer rows with fewer mistakes; moving toward Fill more fills more rows with more mistakes")
+            st.caption(f"{setting}: {note[0].lower() + note[1:]}. Confidence cutoff: {cutoff:.2f}.")
             fuzzy_cutoff = st.slider("Minimum match score for standardizing a reporter-entered name", 80, 100, 96, 1, disabled=not ALIASES_PATH.exists())
             st.caption("Fuzzy matching is only applied against the OECD-approved alias file. Ambiguous or weak matches are sent to review.")
 
