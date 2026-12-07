@@ -181,8 +181,23 @@ if upload is not None:
                 cols[1].metric("Rows filled by model", pct(m["auto_suggestions"]))
                 cols[2].metric("Left blank for human review", pct(m["left_blank"]))
                 st.caption(f"Percentages are out of the rows with a missing label. Setting used: {setting} · Total rows: {m['total_rows']:,} · Rows that already had a channel: {m['existing_labels']:,} · Reporter names matched to an official channel: {m['standardized_values']:,}")
-                with st.expander("Preview processed worksheet", expanded=False):
-                    st.dataframe(worksheet_view(result["output_df"], bundle["config"].get("target_column", "CHANNEL_NAME")).head(20), use_container_width=True, hide_index=True)
+                # Switching the view reruns the script; keep the preview open when it does.
+                with st.expander("Preview processed worksheet", expanded=st.session_state.get("preview_open", False)):
+                    target_col = bundle["config"].get("target_column", "CHANNEL_NAME")
+                    view = st.radio(
+                        "Columns to show",
+                        ["Channel and prediction only", "Full table"],
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        key="preview_view",
+                        on_change=lambda: st.session_state.update(preview_open=True),
+                    )
+                    preview_df = worksheet_view(result["output_df"], target_col)
+                    if view == "Channel and prediction only":
+                        preview_df = preview_df[[target_col, "Predicted_Channel"]]
+                    st.dataframe(preview_df.head(20), use_container_width=True, hide_index=True)
+                    if len(preview_df) > 20:
+                        st.caption(f"Showing the first 20 of {len(preview_df):,} rows.")
                 st.download_button(
                     "Download processed Excel workbook",
                     data=result["workbook_bytes"],
