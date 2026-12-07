@@ -72,7 +72,7 @@ else:
 
 st.header("Step 1: Upload your workbook", anchor=False)
 st.caption("Upload an .xlsx file. Your file is processed in this session and is not retained by this app after the session ends.")
-upload = st.file_uploader("Choose an OECD Excel workbook", type=["xlsx"], help="The workbook should contain the model input fields and CHANNEL_NAME. Column order does not matter.")
+upload = st.file_uploader("Upload your workbook", type=["xlsx"], label_visibility="collapsed")
 
 if upload is not None:
     try:
