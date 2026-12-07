@@ -75,7 +75,7 @@ Make sure the final training DataFrame uses exactly the preprocessing in the sav
 
 ## 4. Output workbook
 
-The app requires CHANNEL_NAME to identify blank target rows. Missing predictor columns are supplied as missing values (and disclosed in the interface); prediction quality may be lower when inputs are absent. The app preserves the uploaded workbook's sheets and appends these columns to the selected transaction worksheet:
+The app requires CHANNEL_NAME to identify blank target rows. Missing predictor columns are supplied as missing values (and disclosed in the interface); prediction quality may be lower when inputs are absent. The app preserves the uploaded workbook's sheets and inserts these columns directly after `CHANNEL_NAME` on the first worksheet:
 
 - `Standardized_Channel`
 - `Predicted_Channel`

@@ -265,7 +265,8 @@ def process_dataframe(
     return {"output_df": out, "review_queue": review_queue, "change_log": change_log, "metrics": metrics}
 
 
-def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff: float) -> bytes:
+def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff: float,
+                   target_column: str = "CHANNEL_NAME") -> bytes:
     """Append result columns while retaining the uploaded workbook's sheets and formatting."""
     wb = load_workbook(io.BytesIO(original_bytes))
     if sheet_name not in wb.sheetnames:
@@ -273,20 +274,37 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
     ws = wb[sheet_name]
     out = result["output_df"]
     headers = [cell.value for cell in ws[1]]
-    # Only these two result columns are added to the worksheet.
-    append_cols = [c for c in OUTPUT_COLUMNS if c not in headers]
-    start_col = len(headers) + 1
-    for offset, col in enumerate(append_cols):
-        cell = ws.cell(row=1, column=start_col + offset, value=col)
+    # Only these two result columns are added to the worksheet, placed directly
+    # to the right of the channel column (or at the end if it cannot be found).
+    new_cols = [c for c in OUTPUT_COLUMNS if c not in headers]
+    n_headers = len(headers)
+    insert_at = (headers.index(target_column) + 2) if target_column in headers else n_headers + 1
+    if new_cols and insert_at <= n_headers:
+        # insert_cols moves cell values and styles but not column widths, so
+        # carry the widths of the shifted columns across by hand.
+        widths = {
+            idx: ws.column_dimensions[get_column_letter(idx)].width
+            for idx in range(insert_at, n_headers + 1)
+            if get_column_letter(idx) in ws.column_dimensions
+        }
+        ws.insert_cols(insert_at, amount=len(new_cols))
+        for idx in sorted(widths, reverse=True):
+            ws.column_dimensions[get_column_letter(idx + len(new_cols))].width = widths[idx]
+    headers = [cell.value for cell in ws[1]][: n_headers + (len(new_cols) if insert_at <= n_headers else 0)]
+    positions = {c: insert_at + i for i, c in enumerate(new_cols)}
+    for col in OUTPUT_COLUMNS:
+        col_idx = positions.get(col) or (headers.index(col) + 1)
+        cell = ws.cell(row=1, column=col_idx, value=col)
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="24476B")
         cell.alignment = Alignment(wrap_text=True, vertical="center")
         for row_num, value in enumerate(out[col].tolist(), start=2):
-            if pd.isna(value):
+            if pd.isna(value) or value == "":
                 value = None
             elif isinstance(value, np.generic):
                 value = value.item()
-            ws.cell(row=row_num, column=start_col + offset, value=value)
+            ws.cell(row=row_num, column=col_idx, value=value)
+        ws.column_dimensions[get_column_letter(col_idx)].width = 25
 
     # Highlight rows requiring a staff decision, without modifying original values.
     for row_num, flag in enumerate(out["Review_Flag"].astype(str).tolist(), start=2):
@@ -295,8 +313,6 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
                 if cell.fill.fill_type is None:
                     cell.fill = PatternFill("solid", fgColor="FFF2CC")
 
-    for col_idx in range(start_col, start_col + len(append_cols)):
-        ws.column_dimensions[get_column_letter(col_idx)].width = 25
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
 
@@ -348,8 +364,19 @@ def process_workbook(uploaded_bytes: bytes, sheet_name: str, model, config: dict
                      fuzzy_threshold: int = 96) -> dict[str, Any]:
     df = pd.read_excel(io.BytesIO(uploaded_bytes), sheet_name=sheet_name)
     result = process_dataframe(df, model, config, aliases_path, confidence_threshold, fuzzy_threshold)
-    result["workbook_bytes"] = write_workbook(uploaded_bytes, sheet_name, result, confidence_threshold)
+    result["workbook_bytes"] = write_workbook(
+        uploaded_bytes, sheet_name, result, confidence_threshold,
+        config.get("target_column", "CHANNEL_NAME"),
+    )
     return result
+
+
+def worksheet_view(output_df: pd.DataFrame, target_column: str = "CHANNEL_NAME") -> pd.DataFrame:
+    """The processed sheet as it appears in the download: original columns with
+    the two result columns directly after the channel column."""
+    base = [c for c in output_df.columns if c not in OUTPUT_COLUMNS and c not in DETAIL_COLUMNS]
+    at = base.index(target_column) + 1 if target_column in base else len(base)
+    return output_df[base[:at] + OUTPUT_COLUMNS + base[at:]]
 
 
 def build_preview(df: pd.DataFrame):

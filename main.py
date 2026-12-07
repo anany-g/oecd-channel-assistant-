@@ -13,7 +13,7 @@ from src.processor import (
     build_preview,
     missing_model_columns,
     model_parts,
-    DETAIL_COLUMNS,
+    worksheet_view,
     REQUIRED_COLUMNS,
 )
 
@@ -146,7 +146,7 @@ if upload is not None:
                 cols[2].metric("Auto-suggestions", f"{m['auto_suggestions']:,}")
                 st.caption(f"Cutoff used: {cutoff:.0%} · Rows with missing channel: {m['missing_channel_rows']:,} · Standardized reporter values: {m['standardized_values']:,}")
                 with st.expander("Preview processed worksheet", expanded=False):
-                    st.dataframe(result["output_df"].drop(columns=DETAIL_COLUMNS, errors="ignore").head(20), use_container_width=True, hide_index=True)
+                    st.dataframe(worksheet_view(result["output_df"], bundle["config"].get("target_column", "CHANNEL_NAME")).head(20), use_container_width=True, hide_index=True)
                 st.download_button(
                     "Download processed Excel workbook",
                     data=result["workbook_bytes"],
@@ -155,7 +155,7 @@ if upload is not None:
                     type="primary",
                     use_container_width=True,
                 )
-                st.caption("The downloaded workbook contains the original sheets with two added columns (Standardized_Channel and Predicted_Channel), plus a Summary sheet and a Standardization Log. Rows that need a person to decide are shaded yellow.")
+                st.caption("The downloaded workbook contains the original sheets with two columns added next to CHANNEL_NAME (Standardized_Channel and Predicted_Channel), plus a Summary sheet and a Standardization Log. Rows that need a person to decide are shaded yellow.")
     except Exception as exc:
         st.error(f"We could not read this workbook: {exc}")
 
