@@ -77,13 +77,16 @@ upload = st.file_uploader("Choose an OECD Excel workbook", type=["xlsx"], help="
 if upload is not None:
     try:
         xl = pd.ExcelFile(upload)
-        sheet_name = st.selectbox("Select the worksheet containing transaction records", xl.sheet_names)
+        # Users upload a single-sheet workbook, so the first worksheet is used.
+        sheet_name = xl.sheet_names[0]
         df = pd.read_excel(upload, sheet_name=sheet_name)
-        st.write(f"**{len(df):,} rows** · **{len(df.columns):,} columns** · Worksheet: **{sheet_name}**")
+        st.write(f"**{len(df):,} rows** · **{len(df.columns):,} columns**")
+        if len(xl.sheet_names) > 1:
+            st.caption(f"This workbook has more than one sheet. Only the first sheet, {sheet_name}, is processed.")
         missing = validate_dataframe(df, bundle["config"] if bundle else None)
         if missing:
             st.error("This worksheet is missing required columns: " + ", ".join(missing))
-            st.info("No data has been changed. Check the selected worksheet or ask the project administrator to update the model input mapping.")
+            st.info("No data has been changed. Check the first sheet of the workbook or ask the project administrator to update the model input mapping.")
         else:
             optional_missing = missing_model_columns(df, bundle["config"]) if bundle else []
             st.success("The target column is present. The workbook is ready for processing.")

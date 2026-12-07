@@ -4,7 +4,7 @@ You upload an Excel file, and the tool fills in missing channel names where it c
 
 **How to use it**
 
-1. Upload your `.xlsx` file and pick the sheet with your records. The sheet needs a `CHANNEL_NAME` column.
+1. Upload your `.xlsx` file. It needs a `CHANNEL_NAME` column.
 2. Click **Process workbook**.
 3. Download the new file.
 
