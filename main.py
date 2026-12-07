@@ -27,8 +27,6 @@ st.set_page_config(page_title="Channel Classification Assistant", page_icon="�
 st.markdown("""
 <style>
     .block-container {max-width: 1200px; padding-top: 2rem;}
-    .hero {padding: 1.35rem 1.5rem; border: 1px solid rgba(128,128,128,.25); border-radius: 14px; margin-bottom: 1rem;}
-    .muted {color: #687386; font-size: .92rem;}
     div[data-testid="stMetric"] {background: rgba(128,128,128,.07); padding: 12px; border-radius: 10px;}
     .st-key-about_tool details {border: 1px solid #3b82f6; background: rgba(59,130,246,.12);}
     .st-key-about_tool summary, .st-key-about_tool summary p, .st-key-about_tool summary svg {color: #3b82f6; fill: #3b82f6;}
@@ -72,7 +70,8 @@ if model_ready:
 else:
     st.warning("The application shell is ready, but the trained model bundle has not been installed. Add `channel_model.joblib` and `model_config.json` to `artifacts/` before using prediction.")
 
-st.markdown("<div class='hero'><strong>Step 1 · Upload your workbook</strong><div class='muted'>Upload an .xlsx file. Your file is processed in this session and is not retained by this app after the session ends.</div></div>", unsafe_allow_html=True)
+st.header("Step 1: Upload your workbook", anchor=False)
+st.caption("Upload an .xlsx file. Your file is processed in this session and is not retained by this app after the session ends.")
 upload = st.file_uploader("Choose an OECD Excel workbook", type=["xlsx"], help="The workbook should contain the model input fields and CHANNEL_NAME. Column order does not matter.")
 
 if upload is not None:
@@ -93,14 +92,16 @@ if upload is not None:
             with st.expander("Preview uploaded data", expanded=False):
                 st.dataframe(df.head(8), use_container_width=True)
 
-            st.markdown("<div class='hero'><strong>Step 2 · Choose review settings</strong><div class='muted'>The cutoff controls which model suggestions are filled automatically. Lower cutoffs increase coverage but may reduce precision.</div></div>", unsafe_allow_html=True)
+            st.header("Step 2: Choose review settings", anchor=False)
+            st.caption("The cutoff controls which model suggestions are filled automatically. Lower cutoffs increase coverage but may reduce precision.")
             default_cutoff = float(bundle["config"].get("default_threshold", 0.80)) if bundle else 0.80
             cutoff = st.slider("Minimum confidence for an automatic suggestion", min_value=0.30, max_value=0.99, value=min(max(default_cutoff, 0.30), 0.99), step=0.01, format="%.2f", disabled=not model_ready)
             st.caption(f"Current cutoff: {cutoff:.0%}. Do not treat this as an approved operating threshold until it has been selected using validation data and signed off by the project owner.")
             fuzzy_cutoff = st.slider("Minimum match score for standardizing a reporter-entered name", 80, 100, 96, 1, disabled=not ALIASES_PATH.exists())
             st.caption("Fuzzy matching is only applied against the OECD-approved alias file. Ambiguous or weak matches are sent to review.")
 
-            st.markdown("<div class='hero'><strong>Step 3 · Process and review</strong><div class='muted'>The app never replaces a non-empty CHANNEL_NAME value.</div></div>", unsafe_allow_html=True)
+            st.header("Step 3: Process and review", anchor=False)
+            st.caption("The app never replaces a non-empty CHANNEL_NAME value.")
             # Tie displayed results to this exact upload, worksheet, and settings.
             # This prevents an old workbook's results from appearing after inputs change.
             result_key = hashlib.sha256(
@@ -133,7 +134,8 @@ if upload is not None:
                 else None
             )
             if result is not None:
-                st.markdown("<div class='hero'><strong>Step 4 · Review results</strong><div class='muted'>Review these results before using the workbook in an official reporting workflow.</div></div>", unsafe_allow_html=True)
+                st.header("Step 4: Review results", anchor=False)
+                st.caption("Review these results before using the workbook in an official reporting workflow.")
                 m = result["metrics"]
                 cols = st.columns(4)
                 cols[0].metric("Total rows", f"{m['total_rows']:,}")
