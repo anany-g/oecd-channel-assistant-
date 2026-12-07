@@ -1,0 +1,20 @@
+{
+  "model_version": "REPLACE_WITH_APPROVED_VERSION",
+  "trained_on": "YYYY-MM-DD",
+  "target_column": "CHANNEL_NAME",
+  "reported_name_column": "CHANNEL_REPORTED_NAME",
+  "default_threshold": 0.80,
+  "threshold_status": "PROVISIONAL_NOT_VALIDATED",
+  "required_columns": ["CHANNEL_NAME"],
+  "model_features": {
+    "text": "text",
+    "title_column": "PROJECT_TITLE",
+    "description_column": "LONG_DESCRIPTION",
+    "numeric": ["log_amount", "TIME_PERIOD"],
+    "categorical": [
+      "Donor", "Recipient", "Macro_region", "WB_Incomegroup", "MODALITY",
+      "sector_description", "subsector_description", "Region", "FINANCETYPE_NAME"
+    ]
+  },
+  "classes": ["REPLACE_WITH_EXACT_model.classes_ORDER"]
+}
