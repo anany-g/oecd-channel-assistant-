@@ -36,20 +36,9 @@ st.markdown("""
 st.title("OECD Channel Classification Assistant")
 st.caption("A staff-facing tool to standardize reported channel names and review suggested classifications for missing values.")
 
-with st.expander("What this tool does", expanded=False):
-    st.markdown("""
-    - Preserves the workbook's original data and existing channel labels.
-    - Standardizes reporter-entered channel names only against an OECD-approved alias list.
-    - Suggests a channel for rows with a missing `CHANNEL_NAME` using the approved model.
-    - Uses a confidence cutoff to separate suggestions from items needing human review.
-    - Adds a summary, review queue, and standardization change log to the downloaded workbook.
-
-    **Important:** model confidence is a ranking score unless it has been calibrated and validated. A suggestion is not an official classification until reviewed/accepted under OECD procedures.
-    """)
-
 GUIDE_PATH = BASE_DIR / "USER_GUIDE.md"
 if GUIDE_PATH.exists():
-    with st.expander("User guide", expanded=False):
+    with st.expander("How to use this tool", expanded=False):
         st.markdown(GUIDE_PATH.read_text(encoding="utf-8"))
 
 @st.cache_resource(show_spinner="Loading model bundle…")
