@@ -34,7 +34,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("OECD Channel Classification Assistant")
-st.caption("A staff-facing tool to standardize reported channel names and review suggested classifications for missing values.")
 
 GUIDE_PATH = BASE_DIR / "USER_GUIDE.md"
 if GUIDE_PATH.exists():
