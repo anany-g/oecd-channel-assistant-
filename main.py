@@ -105,18 +105,17 @@ if upload is not None:
             }
             preset_notes = {
                 "Cautious": "Fills fewer rows, with the fewest mistakes",
-                "Balanced": "A middle ground",
+                "Balanced": "A middle ground between filling more rows and making fewer mistakes",
                 "Fill more": "Fills more rows, with more mistakes",
             }
             preset_names = list(presets)
-            setting = st.radio(
+            setting = st.select_slider(
                 "How should the tool fill in missing channels?",
-                preset_names,
-                index=preset_names.index("Balanced") if "Balanced" in preset_names else 0,
-                captions=[preset_notes.get(name, "") for name in preset_names],
-                horizontal=True,
+                options=preset_names,
+                value="Balanced" if "Balanced" in preset_names else preset_names[0],
                 disabled=not model_ready,
             )
+            st.caption(f"{setting}: {preset_notes.get(setting, '').lower()}.")
             cutoff = float(presets[setting])
             fuzzy_cutoff = st.slider("Minimum match score for standardizing a reporter-entered name", 80, 100, 96, 1, disabled=not ALIASES_PATH.exists())
             st.caption("Fuzzy matching is only applied against the OECD-approved alias file. Ambiguous or weak matches are sent to review.")
