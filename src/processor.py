@@ -22,6 +22,13 @@ REQUIRED_COLUMNS = [
 ]
 
 
+OUTPUT_COLUMNS = ["Standardized_Channel", "Predicted_Channel"]
+DETAIL_COLUMNS = [
+    "Standardization_Status", "Standardization_Match_Score", "Confidence",
+    "Top_Alternatives", "Review_Flag", "Suggested_Action",
+]
+
+
 def model_parts(model_path: Path) -> list[Path]:
     model_path = Path(model_path)
     return sorted(model_path.parent.glob(model_path.name + ".part*"))
@@ -266,7 +273,9 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
     ws = wb[sheet_name]
     out = result["output_df"]
     headers = [cell.value for cell in ws[1]]
-    append_cols = [c for c in out.columns if c not in headers]
+    # Only these two result columns are added to the worksheet; the detail
+    # (confidence, alternatives, review flag) lives in the Review Queue sheet.
+    append_cols = [c for c in OUTPUT_COLUMNS if c not in headers]
     start_col = len(headers) + 1
     for offset, col in enumerate(append_cols):
         cell = ws.cell(row=1, column=start_col + offset, value=col)
@@ -281,9 +290,7 @@ def write_workbook(original_bytes: bytes, sheet_name: str, result: dict, cutoff:
             ws.cell(row=row_num, column=start_col + offset, value=value)
 
     # Highlight rows requiring a staff decision, without modifying original values.
-    flag_col = headers.index("Review_Flag") + 1 if "Review_Flag" in headers else start_col + append_cols.index("Review_Flag")
-    for row_num in range(2, len(out) + 2):
-        flag = str(ws.cell(row=row_num, column=flag_col).value or "")
+    for row_num, flag in enumerate(out["Review_Flag"].astype(str).tolist(), start=2):
         if "Needs review" in flag or "Review standardized" in flag:
             for cell in ws[row_num]:
                 if cell.fill.fill_type is None:

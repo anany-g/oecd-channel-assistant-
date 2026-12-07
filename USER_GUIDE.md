@@ -13,22 +13,18 @@
 
 ### New columns in the downloaded workbook
 
+Two columns are added to the right of your sheet:
+
 | Column | Meaning |
 |---|---|
 | `Standardized_Channel` | Official channel name matched from the reporter-typed value, if any |
-| `Standardization_Status` | How it matched: exact, close spelling, or needs review |
-| `Standardization_Match_Score` | Match strength, 0–100 |
 | `Predicted_Channel` | Model suggestion, filled only at or above the cutoff |
-| `Confidence` | Model score for its top guess, 0–1 |
-| `Top_Alternatives` | The model's top three guesses with scores |
-| `Review_Flag` | `Existing label retained`, `Suggested — verify`, `Review standardized value`, or `Needs review` |
-| `Suggested_Action` | What staff should do with the row |
 
-The workbook also gets three sheets: **Summary** (rows filled, rows flagged, cutoff used), **Review Queue** (every row needing a decision), and **Standardization Log** (original value, standardized value, match score). Rows needing review are shaded yellow.
+Rows that need a person to decide are shaded yellow. The workbook also gets three sheets: **Summary** (rows filled, rows flagged, cutoff used), **Review Queue** (every row needing a decision, with the confidence score, the model's top three guesses and the review flag), and **Standardization Log** (original value, standardized value, match score).
 
 ### What "Needs review" means
 
-The model was not confident enough, or the reporter-typed name did not clearly match one official channel. A person should classify the row. `Top_Alternatives` lists the most likely options to speed that up.
+The model was not confident enough, or the reporter-typed name did not clearly match one official channel. A person should classify the row. The Review Queue sheet lists the model's top three guesses for each of these rows to speed that up.
 
 ### The confidence cutoff
 

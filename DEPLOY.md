@@ -4,7 +4,7 @@
 2. On the new repository page click **uploading an existing file**.
 3. Unzip this package, open the `oecd_channel_assistant` folder, select everything inside it, and drag it into the GitHub page. Wait for all files to finish (the eight `channel_model.joblib.partNN` files take a minute), then click **Commit changes**.
    Check that `main.py` and `requirements.txt` sit at the top level of the repository and that `artifacts/` and `src/` are folders.
-4. Go to https://share.streamlit.io, sign in with GitHub, click **Create app**, choose the GitHub option, pick the repository, branch `main`, main file path `main.py`, then **Deploy**.
+4. Go to https://share.streamlit.io, sign in with GitHub, click **Create app**, choose the GitHub option, pick the repository, branch `main`, main file path `main.py`. Open **Advanced settings** and set Python to **3.12** (the default 3.14 cannot install the pinned packages, and Python cannot be changed after deploying), then **Deploy**.
 5. After a few minutes you get a public `https://....streamlit.app` link.
 
 ## Replacing the placeholder model later

@@ -13,6 +13,7 @@ from src.processor import (
     build_preview,
     missing_model_columns,
     model_parts,
+    DETAIL_COLUMNS,
     REQUIRED_COLUMNS,
 )
 
@@ -154,7 +155,7 @@ if upload is not None:
                 else:
                     st.success("No rows were flagged for review by the current rules.")
                 with st.expander("Preview processed worksheet", expanded=False):
-                    st.dataframe(result["output_df"].head(20), use_container_width=True, hide_index=True)
+                    st.dataframe(result["output_df"].drop(columns=DETAIL_COLUMNS, errors="ignore").head(20), use_container_width=True, hide_index=True)
                 st.download_button(
                     "Download processed Excel workbook",
                     data=result["workbook_bytes"],
@@ -163,7 +164,7 @@ if upload is not None:
                     type="primary",
                     use_container_width=True,
                 )
-                st.caption("The downloaded workbook contains the original sheets, appended output columns, a Summary sheet, a Review Queue, and a Standardization Log.")
+                st.caption("The downloaded workbook contains the original sheets with two added columns (Standardized_Channel and Predicted_Channel), plus a Summary sheet, a Review Queue, and a Standardization Log.")
     except Exception as exc:
         st.error(f"We could not read this workbook: {exc}")
 
