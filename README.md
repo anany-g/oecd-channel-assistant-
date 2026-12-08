@@ -73,6 +73,10 @@ Make sure the final training DataFrame uses exactly the preprocessing in the sav
 
 The app shows a slider with three named settings rather than a bare number. `threshold_presets` in `model_config.json` assigns each name to a confidence cutoff (currently Cautious 0.90, Balanced 0.80, Fill more 0.60). The slider moves between the lowest and highest of these in steps of 0.05, so in-between positions are allowed. These values are provisional. Replace them with cutoffs chosen from the validation coverage/accuracy analysis.
 
+### Spelling-match strictness
+
+The match score needed to standardize a reporter-typed name is fixed at 96 out of 100 and is not shown to users. Add `"fuzzy_threshold"` to `model_config.json` to change it.
+
 ## 3. Standardization alias file
 
 `channel_aliases.csv` is maintained separately from the ML model. Each row maps a reporter-entered spelling to an approved canonical `CHANNEL_NAME`. Exact matches are applied first. Fuzzy matches are accepted only when they meet the configured score and are sufficiently separated from the next-best match. Weak or ambiguous matches are left blank and flagged. OECD staff should approve the alias mapping before operational use.

@@ -134,8 +134,9 @@ if upload is not None:
             setting = level_label(cutoff)
             note = preset_notes.get(setting, "moving toward Cautious fills fewer rows with fewer mistakes; moving toward Fill more fills more rows with more mistakes")
             st.caption(f"{setting}: {note[0].lower() + note[1:]}. Confidence cutoff: {cutoff:.2f}.")
-            fuzzy_cutoff = st.slider("Minimum match score for standardizing a reporter-entered name", 80, 100, 96, 1, disabled=not ALIASES_PATH.exists())
-            st.caption("Fuzzy matching is only applied against the OECD-approved alias file. Ambiguous or weak matches are sent to review.")
+            # Spelling-match strictness for reporter-typed names is fixed (not shown to
+            # users). Set "fuzzy_threshold" in model_config.json to change it.
+            fuzzy_cutoff = int(bundle["config"].get("fuzzy_threshold", 96)) if bundle else 96
 
             st.header("Step 3: Process and review", anchor=False)
             st.caption("The app never replaces a non-empty CHANNEL_NAME value.")
