@@ -186,15 +186,17 @@ if upload is not None:
                     target_col = bundle["config"].get("target_column", "CHANNEL_NAME")
                     view = st.radio(
                         "Columns to show",
-                        ["Channel and prediction only", "Full table"],
+                        ["Title, channel and prediction", "Full table"],
                         horizontal=True,
                         label_visibility="collapsed",
                         key="preview_view",
                         on_change=lambda: st.session_state.update(preview_open=True),
                     )
                     preview_df = worksheet_view(result["output_df"], target_col)
-                    if view == "Channel and prediction only":
-                        preview_df = preview_df[[target_col, "Predicted_Channel"]]
+                    if view == "Title, channel and prediction":
+                        title_col = bundle["config"].get("model_features", {}).get("title_column", "PROJECT_TITLE")
+                        compact = [c for c in [title_col, target_col, "Predicted_Channel"] if c in preview_df.columns]
+                        preview_df = preview_df[compact]
                     st.dataframe(preview_df.head(20), use_container_width=True, hide_index=True)
                     if len(preview_df) > 20:
                         st.caption(f"Showing the first 20 of {len(preview_df):,} rows.")
